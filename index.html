@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Monitor Blaze Double</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#0f172a;
+color:white;
+text-align:center;
+}
+
+h1{
+margin-top:20px;
+}
+
+table{
+margin:auto;
+margin-top:20px;
+border-collapse:collapse;
+width:500px;
+background:#111827;
+}
+
+th, td{
+padding:12px;
+border:1px solid #1f2937;
+}
+
+th{
+background:#020617;
+}
+
+.red{
+background:#dc2626;
+}
+
+.black{
+background:#000000;
+}
+
+.white{
+background:#ffffff;
+color:black;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Monitor Double Blaze</h1>
+
+<table>
+
+<thead>
+<tr>
+<th>Hora</th>
+<th>Minuto</th>
+<th>Cor</th>
+<th>Número</th>
+</tr>
+</thead>
+
+<tbody id="tabela"></tbody>
+
+</table>
+
+<script>
+
+async function carregarResultados(){
+
+try{
+
+const url = "https://blaze.com/api/roulette_games/recent";
+
+const resposta = await fetch(url);
+const dados = await resposta.json();
+
+const tabela = document.getElementById("tabela");
+
+tabela.innerHTML = "";
+
+dados.slice(0,30).forEach(jogo=>{
+
+let cor="black";
+let nome="Preto";
+
+if(jogo.color==1){
+cor="red";
+nome="Vermelho";
+}
+
+if(jogo.color==0){
+cor="white";
+nome="Branco";
+}
+
+let data = new Date(jogo.created_at);
+
+let hora = String(data.getHours()).padStart(2,'0');
+let minuto = String(data.getMinutes()).padStart(2,'0');
+
+tabela.innerHTML += `
+<tr>
+<td>${hora}</td>
+<td>${minuto}</td>
+<td class="${cor}">${nome}</td>
+<td>${jogo.roll}</td>
+</tr>
+`;
+
+});
+
+}catch(e){
+console.log("Erro ao carregar resultados");
+}
+
+}
+
+carregarResultados();
+
+setInterval(carregarResultados,5000);
+
+</script>
+
+</body>
+</html>
